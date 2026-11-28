@@ -25,7 +25,7 @@ export const CONTRACT_CATALOG = [
     code: 'ARBEITSVERTRAG',
     title: 'Arbeitsvertrag + Anlage 1 (Vertraulichkeitsvereinbarung)',
     shortLabel: '1. Arbeitsvertrag + NDA',
-    subtitle: 'Unbefristeter Arbeitsvertrag (§1–§11) inkl. Anlage 1 Vertraulichkeitsvereinbarung (§1–§6)',
+    subtitle: 'Unbefristeter Arbeitsvertrag (§1–§13) inkl. Anlage 1 Vertraulichkeitsvereinbarung (§1–§6)',
     pages: 6,
     icon: Briefcase,
     color: '#0f172a',
@@ -126,13 +126,13 @@ export function generateContractHtml(code, emp, cond) {
   const city = cond.city || emp?.attributes?.city || emp?.attributes?.ort || 'Ort';
   const fullAddress = `${street}, ${postalCode} ${city}`.trim();
   const birthDate = fmtDeDate(cond.birth_date || emp?.attributes?.birth_date || emp?.attributes?.geburtsdatum || '');
-  const roleTitle = cond.role || emp?.role || 'Projektleiter / Field Technician';
+  const roleTitle = cond.role || emp?.role || 'IT Infrastruktur Techniker';
   const startDate = fmtDeDate(cond.contract_start_date);
   const probezeitMonths = Number(cond.probezeit_months ?? 6);
   const probezeitEnd = fmtDeDate(cond.probezeit_end_date);
   const signedDate = fmtDeDate(cond.signed_date);
   const weeklyHours = cond.weekly_hours ?? 40;
-  const grossSalary = fmtDeCurrency(cond.base_salary ?? 3600);
+  const grossSalary = fmtDeCurrency(cond.base_salary ?? 2800);
   const statutoryLeave = Number(cond.statutory_leave_days ?? 20);
   const extraLeave = Number(cond.extra_leave_days ?? 4);
   const totalLeave = statutoryLeave + extraLeave;
@@ -184,30 +184,30 @@ export function generateContractHtml(code, emp, cond) {
         <p style="margin:0 0 12px 0;color:#374151;">– nachfolgend „Arbeitnehmer“ genannt –</p>
         <p style="margin:0 0 12px 0;">wird folgender Arbeitsvertrag geschlossen:</p>
 
-        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 1 Beginn und Dauer des Arbeitsverhältnisses</h3>
-        <p style="margin:0 0 8px 0;text-align:justify;">
-          Das Arbeitsverhältnis beginnt am <strong>${startDate}</strong> und wird unbefristet geschlossen.
-        </p>
+        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 1 Beginn, Dauer und Wirksamkeit des Arbeitsverhältnisses</h3>
+        <p style="margin:0 0 4px 0;text-align:justify;">(1) Das Arbeitsverhältnis beginnt am <strong>${startDate}</strong> und wird unbefristet geschlossen.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(2) Die Wirksamkeit dieses Arbeitsvertrages steht unter der aufschiebenden Bedingung, dass der Arbeitnehmer bei Arbeitsbeginn über eine gültige Aufenthalts- und Arbeitserlaubnis verfügt, die ihm die Ausübung dieser Tätigkeit gestattet. Erlischt die Arbeitserlaubnis während des laufenden Arbeitsverhältnisses, endet das Arbeitsverhältnis mit Ablauf des Tages, an dem die Erlaubnis erlischt, ohne dass es einer Kündigung bedarf.</p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 2 Probezeit und Kündigung</h3>
         <p style="margin:0 0 4px 0;text-align:justify;">(1) Die ersten ${probezeitMonths === 6 ? 'sechs' : probezeitMonths} Monate der Beschäftigung gelten als Probezeit. Während der Probezeit kann das Arbeitsverhältnis beiderseits mit einer Frist von zwei Wochen gekündigt werden.</p>
         <p style="margin:0 0 4px 0;text-align:justify;">(2) Nach Ablauf der Probezeit kann das Arbeitsverhältnis von beiden Seiten mit einer Frist von vier Wochen zum Fünfzehnten oder zum Ende eines Kalendermonats gekündigt werden. Verlängern sich die Kündigungsfristen für den Arbeitgeber aufgrund gesetzlicher Bestimmungen (§ 622 Abs. 2 BGB), gelten diese verlängerten Fristen in gleicher Weise auch für eine Kündigung durch den Arbeitnehmer.</p>
-        <p style="margin:0 0 8px 0;text-align:justify;">(3) Jede Kündigung bedarf zu ihrer Wirksamkeit der Schriftform. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.</p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(3) Jede Kündigung bedarf zu ihrer Wirksamkeit der Schriftform (§ 623 BGB). Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(4) Hinweis gemäß Nachweisgesetz: Will der Arbeitnehmer geltend machen, dass eine Kündigung sozial ungerechtfertigt oder aus anderen Gründen rechtsunwirksam ist, muss er innerhalb von drei Wochen nach Zugang der schriftlichen Kündigung Klage beim zuständigen Arbeitsgericht erheben (§ 4 KSchG).</p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 3 Tätigkeit, Versetzungsvorbehalt und Reisebereitschaft</h3>
         <p style="margin:0 0 4px 0;text-align:justify;">(1) Der Arbeitnehmer wird als <strong>${roleTitle}</strong> eingestellt.</p>
         <p style="margin:0 0 4px 0;text-align:justify;">(2) Das Aufgabengebiet des Arbeitnehmers umfasst die flexible Mitwirkung an diversen IT- und Infrastrukturprojekten des Arbeitgebers. Die konkreten Einzelaufgaben richten sich nach dem jeweiligen Projektbedarf. Der Arbeitgeber behält sich ausdrücklich vor, den Arbeitnehmer nach Abschluss eines Projekts nahtlos in anderen Projekten des Unternehmens einzusetzen.</p>
-        <p style="margin:0 0 4px 0;text-align:justify;">(3) Die Tätigkeit erfordert wechselnde Einsatzorte. Der Arbeitnehmer erklärt sich mit der branchenüblichen Reisetätigkeit ausdrücklich einverstanden. Nach vorheriger Absprache und mit ausdrücklicher Zustimmung des Arbeitnehmers kann der Arbeitgeber den Arbeitnehmer an verschiedenen Standorten innerhalb Deutschlands einsetzen.</p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(3) Die Tätigkeit erfordert wechselnde Einsatzorte. Der Arbeitnehmer verpflichtet sich, seine Arbeitsleistung nach Weisung des Arbeitgebers an verschiedenen Projekt- und Einsatzorten innerhalb Deutschlands zu erbringen (bundesweite Reisebereitschaft).</p>
         <p style="margin:0 0 8px 0;text-align:justify;">(4) Der Arbeitgeber behält sich zudem vor, dem Arbeitnehmer unter Wahrung der Interessen des Arbeitnehmers eine andere, gleichwertige und zumutbare Tätigkeit zuzuweisen, sofern dies aus betrieblichen Gründen erforderlich ist.</p>
 
-        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 4 Arbeitszeit</h3>
-        <p style="margin:0 0 8px 0;text-align:justify;">
-          Die regelmäßige wöchentliche Arbeitszeit beträgt <strong>${weeklyHours} Stunden</strong>. Beginn und Ende der täglichen Arbeitszeit sowie die Pausen richten sich nach den betrieblichen Erfordernissen und Vorgaben des Arbeitgebers.
-        </p>
+        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 4 Arbeitszeit und Pausen</h3>
+        <p style="margin:0 0 4px 0;text-align:justify;">(1) Die regelmäßige wöchentliche Arbeitszeit beträgt <strong>${weeklyHours} Stunden</strong>. Beginn und Ende der täglichen Arbeitszeit richten sich nach den betrieblichen Erfordernissen und Vorgaben des Arbeitgebers.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(2) Die Ruhepausen richten sich nach den gesetzlichen Bestimmungen des Arbeitszeitgesetzes (§ 4 ArbZG) und betragen bei einer Arbeitszeit von mehr als sechs Stunden mindestens 30 Minuten sowie bei einer Arbeitszeit von mehr als neun Stunden mindestens 45 Minuten. Pausen zählen nicht zur bezahlten Arbeitszeit.</p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 5 Vergütung und Überstunden</h3>
         <p style="margin:0 0 4px 0;text-align:justify;">(1) Der Arbeitnehmer erhält ein monatliches Bruttogehalt in Höhe von <strong>${grossSalary} EUR</strong>. Die Auszahlung der Vergütung erfolgt jeweils am 15. des auf den Abrechnungsmonat folgenden Kalendermonats (Folgemonat). Fällt der 15. auf einen Samstag, Sonntag oder gesetzlichen Feiertag, so erfolgt die Auszahlung am vorhergehenden Bankarbeitstag.</p>
-        <p style="margin:0 0 8px 0;text-align:justify;">(2) Überstunden werden nur auf ausdrückliche, vorherige Anordnung des Arbeitgebers geleistet. Sämtliche geleisteten und angeordneten Überstunden werden nach Wahl des Arbeitgebers entweder durch entsprechende Freizeitgewährung ausgeglichen oder auf Basis des regulären Bruttomonatsgehalts anteilig vergütet.</p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(2) Überstunden werden nur auf ausdrückliche, vorherige Anordnung des Arbeitgebers geleistet. Sämtliche geleisteten und angeordneten Überstunden werden nach Wahl des Arbeitgebers entweder durch entsprechende Freizeitgewährung ausgeglichen oder auf Basis des regulären Bruttomonatsgehalts anteilig vergütet.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(3) Die Vergütung erfolgt ausschließlich für tatsächlich geleistete Arbeit („Ohne Arbeit kein Lohn“, § 614 BGB), soweit kein gesetzlicher Anspruch auf Entgeltfortzahlung (z. B. bei nachgewiesener Arbeitsunfähigkeit oder genehmigtem Erholungsurlaub) besteht. Bei unentschuldigtem Fehlen, ungenehmigter Abwesenheit oder Zuspätkommen entfällt der Vergütungsanspruch für die ausgefallene Arbeitszeit; diese Zeiten gelten als unbezahlte Freistellung und werden vom Bruttomonatsgehalt anteilig in Abzug gebracht.</p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 6 Urlaub</h3>
         <p style="margin:0 0 4px 0;text-align:justify;">(1) Der Arbeitnehmer hat Anspruch auf einen gesetzlichen Mindesturlaub von <strong>${statutoryLeave} Arbeitstagen</strong> (bei einer 5-Tage-Woche). Darüber hinaus gewährt der Arbeitgeber einen vertraglichen Zusatzurlaub von <strong>${extraLeave} Arbeitstagen</strong>. Dem Arbeitnehmer stehen somit insgesamt <strong>${totalLeave} Arbeitstage</strong> Urlaub pro Kalenderjahr zu.</p>
@@ -215,9 +215,9 @@ export function generateContractHtml(code, emp, cond) {
         <p style="margin:0 0 8px 0;text-align:justify;">(3) Der vertragliche Zusatzurlaub verfällt spätestens am 31. März des Folgejahres, auch wenn er wegen Arbeitsunfähigkeit des Arbeitnehmers nicht genommen werden konnte. Für den gesetzlichen Urlaub gelten die gesetzlichen Verfallsfristen.</p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 7 Arbeitsverhinderung und Krankheit</h3>
-        <p style="margin:0 0 8px 0;text-align:justify;">
-          Im Falle einer Arbeitsverhinderung infolge Krankheit hat der Arbeitnehmer den Arbeitgeber unverzüglich zu unterrichten. Dauert die Arbeitsunfähigkeit länger als drei Kalendertage, ist der Arbeitnehmer verpflichtet, spätestens an dem darauffolgenden Arbeitstag eine ärztliche Bescheinigung vorzulegen. Der Arbeitgeber ist berechtigt, diese Bescheinigung auch früher zu verlangen.
-        </p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(1) Im Falle einer Arbeitsverhinderung infolge Krankheit hat der Arbeitnehmer den Arbeitgeber unverzüglich (vor Arbeitsbeginn) telefonisch oder in Textform zu unterrichten und die voraussichtliche Dauer mitzuteilen.</p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(2) Der Arbeitnehmer ist verpflichtet, bereits ab dem ersten Tag der Arbeitsunfähigkeit eine ärztliche Bescheinigung (bzw. die Daten für die elektronische Arbeitsunfähigkeitsbescheinigung – eAU) vorzulegen.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(3) Es wird ausdrücklich darauf hingewiesen, dass ein Anspruch auf Entgeltfortzahlung im Krankheitsfall gemäß § 3 Abs. 3 Entgeltfortzahlungsgesetz (EFZG) erst nach vierwöchiger ununterbrochener Dauer des Arbeitsverhältnisses entsteht.</p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 8 Nebentätigkeit</h3>
         <p style="margin:0 0 8px 0;text-align:justify;">
@@ -226,17 +226,27 @@ export function generateContractHtml(code, emp, cond) {
 
         <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 9 Verschwiegenheitspflicht</h3>
         <p style="margin:0 0 8px 0;text-align:justify;">
-          Der Arbeitnehmer verpflichtet sich, über alle betrieblichen Angelegenheiten, insbesondere Geschäfts- und Betriebsgeheimnisse, strengstes Stillschweigen zu bewahren. Dies gilt auch nach Beendigung des Arbeitsverhältnisses.
+          Der Arbeitnehmer verpflichtet sich, über alle betrieblichen Angelegenheiten, insbesondere Geschäfts- und Betriebsgeheimnisse, strengstes Stillschweigen zu bewahren. Dies gilt auch nach Beendigung des Arbeitsverhältnisses. Die Details regelt die beigefügte Vertraulichkeitsvereinbarung (Anlage 1), die wesentlicher Bestandteil dieses Vertrages ist.
         </p>
 
-        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 10 Vertragsstrafe</h3>
+        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 10 Betriebsmittel und Dienstwagen</h3>
+        <p style="margin:0 0 4px 0;text-align:justify;">(1) Sämtliche dem Arbeitnehmer überlassenen Arbeitsmittel (insbesondere Werkzeuge, Messgeräte, Spleißgeräte, Laptops, Smartphones sowie eventuelle Firmenfahrzeuge) bleiben Eigentum des Arbeitgebers. Sie sind sorgfältig und pfleglich zu behandeln, vor Diebstahl und Beschädigung zu sichern und ausschließlich für dienstliche Zwecke zu verwenden.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(2) Sofern dem Arbeitnehmer ein Firmenfahrzeug (Dienstwagen) zur Verfügung gestellt wird, ist jede private Nutzung sowie die Überlassung an Dritte ausdrücklich untersagt, sofern nicht eine gesonderte schriftliche Dienstwagenvereinbarung etwas anderes regelt. Der Arbeitnehmer verpflichtet sich, im Besitz einer gültigen Fahrerlaubnis zu sein und einen eventuellen Entzug unverzüglich mitzuteilen. Bußgelder, Verwarnungsgelder und Strafen aus Verkehrsverstößen trägt der Arbeitnehmer selbst. Für Schäden am Fahrzeug oder an Arbeitsmitteln haftet der Arbeitnehmer nach den gesetzlichen Grundsätzen der Arbeitnehmerhaftung (insbesondere bei Vorsatz und grober Fahrlässigkeit).</p>
+
+        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 11 Vertragsstrafe</h3>
         <p style="margin:0 0 8px 0;text-align:justify;">
-          Tritt der Arbeitnehmer das Arbeitsverhältnis schuldhaft nicht an oder beendet er es vertragswidrig ohne Einhaltung der Kündigungsfrist, so hat er dem Arbeitgeber eine Vertragsstrafe in Höhe eines halben Bruttomonatsgehalts zu zahlen. Die Geltendmachung eines weitergehenden Schadens bleibt vorbehalten.
+          Tritt der Arbeitnehmer das Arbeitsverhältnis schuldhaft nicht an oder beendet er das Arbeitsverhältnis vertragswidrig ohne Einhaltung der maßgeblichen Kündigungsfrist, so hat er dem Arbeitgeber eine Vertragsstrafe zu zahlen. Diese beträgt während der Probezeit das anteilige Bruttoentgelt für die Dauer der geltenden Kündigungsfrist (zwei Wochen), nach Ablauf der Probezeit ein halbes Bruttomonatsgehalt. Die Geltendmachung eines weitergehenden Schadens bleibt vorbehalten.
         </p>
 
-        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 11 Schlussbestimmungen</h3>
-        <p style="margin:0 0 4px 0;text-align:justify;">(1) Änderungen, Ergänzungen und die Aufhebung dieses Vertrages bedürfen der Schriftform.</p>
-        <p style="margin:0 0 12px 0;text-align:justify;">(2) Sollten einzelne Bestimmungen dieses Vertrages unwirksam sein, bleibt der Vertrag im Übrigen wirksam.</p>
+        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 12 Ausschlussfristen (Verfallfristen)</h3>
+        <p style="margin:0 0 4px 0;text-align:justify;">(1) Alle beiderseitigen Ansprüche aus dem Arbeitsverhältnis und solche, die mit dem Arbeitsverhältnis in Verbindung stehen, verfallen, wenn sie nicht innerhalb von drei Monaten nach Fälligkeit gegenüber der anderen Vertragspartei in Textform geltend gemacht werden.</p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(2) Lehnt die Gegenseite den Anspruch in Textform ab oder erklärt sie sich nicht innerhalb von drei Wochen nach der Geltendmachung des Anspruchs, so verfällt dieser, wenn er nicht innerhalb von drei Monaten nach der Ablehnung oder dem Fristablauf gerichtlich geltend gemacht wird.</p>
+        <p style="margin:0 0 8px 0;text-align:justify;">(3) Diese Ausschlussfristen gelten nicht für Ansprüche auf den gesetzlichen Mindestlohn, für Ansprüche wegen der Verletzung des Lebens, des Körpers oder der Gesundheit sowie für Ansprüche aus vorsätzlichen oder grob fahrlässigen Pflichtverletzungen.</p>
+
+        <h3 style="font-size:10pt;font-weight:700;margin:12px 0 4px 0;">§ 13 Schlussbestimmungen</h3>
+        <p style="margin:0 0 4px 0;text-align:justify;">(1) Eine betriebliche Altersvorsorge durch den Arbeitgeber wird derzeit nicht gewährt.</p>
+        <p style="margin:0 0 4px 0;text-align:justify;">(2) Änderungen, Ergänzungen und die Aufhebung dieses Vertrages bedürfen zu ihrer Wirksamkeit der Schriftform, soweit sie nicht auf einer individuellen Vertragsabrede im Sinne des § 305b BGB beruhen.</p>
+        <p style="margin:0 0 12px 0;text-align:justify;">(3) Sollten einzelne Bestimmungen dieses Vertrages ganz oder teilweise unwirksam sein oder werden, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.</p>
 
         <p style="margin:16px 0 24px 0;">Karben, den <strong>${signedDate}</strong></p>
 
@@ -245,12 +255,12 @@ export function generateContractHtml(code, emp, cond) {
             <div style="border-bottom:1px solid #111827;height:30px;margin-bottom:6px;"></div>
             <div><strong>Arbeitgeber</strong></div>
             <div>Brünel Deutschland UG (haftungsbeschränkt)</div>
-            <div>Sam Rastegar</div>
+            <div>Sam Rastegar Moghadam</div>
           </div>
           <div>
             <div style="border-bottom:1px solid #111827;height:30px;margin-bottom:6px;"></div>
             <div><strong>Arbeitnehmer</strong></div>
-            <div>(${partySignatureLabel})</div>
+            <div>${fullName}</div>
           </div>
         </div>
         ${renderPageFooter('Arbeitsvertrag — Brünel Deutschland UG')}
@@ -296,12 +306,12 @@ export function generateContractHtml(code, emp, cond) {
 
         <h3 style="font-size:10pt;font-weight:700;margin:10px 0 4px 0;">§ 4 Rückgabe und Vernichtung von Unterlagen</h3>
         <p style="margin:0 0 8px 0;text-align:justify;">
-          Auf jederzeitiges Verlangen des Arbeitgebers, spätestens jedoch bei Beendigung des Arbeitsverhältnisses (oder ab dem Zeitpunkt einer Freistellung), hat der Arbeitnehmer sämtliche ihm überlassenen geschäftlichen Unterlagen, Datenträger, Geräte (z.B. Laptop, Smartphone), Schlüssel sowie alle Kopien und Aufzeichnungen unaufgefordert und vollständig an den Arbeitgeber zurückzugeben. Ein Zurückbehaltungsrecht ist ausgeschlossen.
+          Auf jederzeitiges Verlangen des Arbeitgebers, spätestens jedoch bei Beendigung des Arbeitsverhältnisses (oder ab dem Zeitpunkt einer Freistellung), hat der Arbeitnehmer sämtliche ihm überlassenen geschäftlichen Unterlagen, Datenträger, Geräte (z. B. Laptop, Smartphone, Werkzeuge, Mess-/Spleißgeräte), Firmenfahrzeuge, Schlüssel sowie alle Kopien und Aufzeichnungen unaufgefordert und vollständig an den Arbeitgeber zurückzugeben. Ein Zurückbehaltungsrecht ist ausgeschlossen.
         </p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:10px 0 4px 0;">§ 5 Vertragsstrafe und Schadensersatz</h3>
         <p style="margin:0 0 8px 0;text-align:justify;">
-          Bei einem schuldhaften Verstoß gegen die Verpflichtungen aus dieser Vereinbarung ist der Arbeitnehmer dem Arbeitgeber zum Ersatz des daraus entstehenden Schadens verpflichtet. Zudem weist der Arbeitgeber darauf hin, dass der Verrat von Geschäfts- und Betriebsgeheimnissen nach dem Gesetz zum Schutz von Geschäftsgeheimnissen (GeschGehG) auch strafrechtliche Konsequenzen nach sich ziehen kann.
+          Für jeden schuldhaften Verstoß gegen die Verpflichtungen aus dieser Vereinbarung hat der Arbeitnehmer dem Arbeitgeber eine angemessene Vertragsstrafe zu zahlen, deren Höhe vom Arbeitgeber nach billigem Ermessen (§ 315 BGB) festgesetzt wird und im Streitfall vom zuständigen Arbeitsgericht überprüft werden kann, maximal jedoch bis zur Höhe eines regelmäßigen Bruttomonatsgehalts pro Verstoß. Die Geltendmachung eines darüber hinausgehenden Schadensersatzes bleibt vorbehalten; die Vertragsstrafe wird auf den Schadensersatz angerechnet. Zudem weist der Arbeitgeber darauf hin, dass der Verrat von Geschäfts- und Betriebsgeheimnissen nach dem Gesetz zum Schutz von Geschäftsgeheimnissen (GeschGehG) auch strafrechtliche Konsequenzen nach sich ziehen kann.
         </p>
 
         <h3 style="font-size:10pt;font-weight:700;margin:10px 0 4px 0;">§ 6 Geltungsdauer und Schlussbestimmungen</h3>
@@ -316,12 +326,12 @@ export function generateContractHtml(code, emp, cond) {
             <div style="border-bottom:1px solid #111827;height:30px;margin-bottom:6px;"></div>
             <div><strong>Arbeitgeber</strong></div>
             <div>Brünel Deutschland UG (haftungsbeschränkt)</div>
-            <div>Sam Rastegar</div>
+            <div>Sam Rastegar Moghadam</div>
           </div>
           <div>
             <div style="border-bottom:1px solid #111827;height:30px;margin-bottom:6px;"></div>
             <div><strong>Arbeitnehmer</strong></div>
-            <div>(${partySignatureLabel})</div>
+            <div>${fullName}</div>
           </div>
         </div>
         ${renderPageFooter('Anlage 1: Vertraulichkeitsvereinbarung — Brünel Deutschland UG')}
@@ -1283,7 +1293,7 @@ export const HRContractGeneratorView = ({
     street: '',
     postal_code: '',
     city: '',
-    role: 'Projektleiter',
+    role: 'IT Infrastruktur Techniker',
     employment_type: 'Full-time',
     contract_model: 'Unbefristet (Vollzeit 40h)',
     signed_date: todayIso,
@@ -1291,7 +1301,7 @@ export const HRContractGeneratorView = ({
     probezeit_months: 6,
     probezeit_end_date: addMonthsIso(nextMonthFirstIso, 6),
     weekly_hours: 40,
-    base_salary: 3600,
+    base_salary: 2800,
     statutory_leave_days: 20,
     extra_leave_days: 4,
     annual_leave_days: 24,
@@ -1391,7 +1401,7 @@ export const HRContractGeneratorView = ({
       street: attr.street || attr.strasse || '',
       postal_code: attr.postal_code || attr.plz || '',
       city: attr.city || attr.ort || '',
-      role: selectedEmp.role || 'Projektleiter',
+      role: selectedEmp.role || 'IT Infrastruktur Techniker',
       employment_type: empType,
       contract_model: attr.contract_model || 'Unbefristet (Vollzeit 40h)',
       signed_date: todayIso,
@@ -1399,7 +1409,7 @@ export const HRContractGeneratorView = ({
       probezeit_months: pMonths,
       probezeit_end_date: pEnd,
       weekly_hours: attr.weekly_hours ?? 40,
-      base_salary: selectedEmp.base_salary && selectedEmp.base_salary > 0 ? selectedEmp.base_salary : 3600,
+      base_salary: selectedEmp.base_salary && selectedEmp.base_salary > 0 ? selectedEmp.base_salary : 2800,
       statutory_leave_days: attr.statutory_leave_days ?? 20,
       extra_leave_days: attr.extra_leave_days ?? 4,
       annual_leave_days: (attr.statutory_leave_days ?? 20) + (attr.extra_leave_days ?? 4),
