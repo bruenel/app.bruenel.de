@@ -849,8 +849,7 @@ function normalizeContractHtmlForPdf(rawHtml) {
       /<img[^>]*src=["'][^"']*bruenel-dark\.svg["'][^>]*>/gi,
       '<img src="/bruenel-logo-dark.png" alt="Brünel" width="106" height="26" style="width:106px;height:26px;object-fit:contain;display:block;" onerror="this.style.display=\'none\'" />'
     )
-    .replace(/(<h[123]\b[^>]*style=["'][^"']*?)font-size\s*:\s*[^;"']+/gi, '$1font-size:10pt')
-    .replace(/<div>\s*Sam Rastegar Moghadam\s*<\/div>/gi, '<div>Sam Rastegar</div>');
+    .replace(/(<h[123]\b[^>]*style=["'][^"']*?)font-size\s*:\s*[^;"']+/gi, '$1font-size:10pt');
 }
 
 // Cached PNG logo data URL so header rendering in jsPDF is instant (0 DOM clones)
@@ -1401,7 +1400,7 @@ export const HRContractGeneratorView = ({
       street: attr.street || attr.strasse || '',
       postal_code: attr.postal_code || attr.plz || '',
       city: attr.city || attr.ort || '',
-      role: selectedEmp.role || 'IT Infrastruktur Techniker',
+      role: attr.contract_role || 'IT Infrastruktur Techniker',
       employment_type: empType,
       contract_model: attr.contract_model || 'Unbefristet (Vollzeit 40h)',
       signed_date: todayIso,
@@ -1661,6 +1660,40 @@ export const HRContractGeneratorView = ({
     } catch (err) {
       alert(err.message);
     }
+  };
+
+  const resolveUpgradedContractHtml = (c, empObj) => {
+    const raw = c?.html_content || '';
+    const isArbeitsvertrag =
+      c?.contract_code === 'ARBEITSVERTRAG' ||
+      String(c?.title || '').toLowerCase().includes('arbeitsvertrag');
+    if (isArbeitsvertrag && !raw.includes('§ 1 Beginn, Dauer und Wirksamkeit')) {
+      const savedCond = c?.conditions || {};
+      const attr = empObj?.attributes || {};
+      return generateContractHtml('ARBEITSVERTRAG', empObj, {
+        ...conditions,
+        ...savedCond,
+        salutation: savedCond.salutation || attr.salutation || attr.anrede || 'Herr',
+        first_name: savedCond.first_name || empObj?.first_name || '',
+        last_name: savedCond.last_name || empObj?.last_name || '',
+        street: savedCond.street || attr.street || attr.strasse || '',
+        postal_code: savedCond.postal_code || attr.postal_code || attr.plz || '',
+        city: savedCond.city || attr.city || attr.ort || '',
+        role:
+          savedCond.role &&
+          savedCond.role !== 'Projektleiter' &&
+          savedCond.role !== 'Projektleiter / Field Technician' &&
+          savedCond.role !== 'Field Technician'
+            ? savedCond.role
+            : 'IT Infrastruktur Techniker',
+        contract_start_date: savedCond.contract_start_date || attr.contract_start_date || conditions.contract_start_date,
+        signed_date: savedCond.signed_date || (c?.issued_at ? String(c.issued_at).slice(0, 10) : conditions.signed_date),
+        base_salary:
+          savedCond.base_salary ||
+          (empObj?.base_salary && empObj.base_salary > 0 ? empObj.base_salary : 2800),
+      });
+    }
+    return raw;
   };
 
   const handleSaveEditedIssuedContract = async () => {
@@ -2115,7 +2148,12 @@ export const HRContractGeneratorView = ({
                                           type="button"
                                           className="btn-secondary btn-sm"
                                           style={{ padding: '3px 7px', fontSize: 11 }}
-                                          onClick={() => setEditingIssuedContract({ ...c })}
+                                          onClick={() =>
+                                            setEditingIssuedContract({
+                                              ...c,
+                                              html_content: resolveUpgradedContractHtml(c, grp.empObj),
+                                            })
+                                          }
                                           title="Vertragstext ansehen oder bearbeiten"
                                         >
                                           <Edit3 size={11} /> Edit
@@ -2124,7 +2162,12 @@ export const HRContractGeneratorView = ({
                                           type="button"
                                           className="btn-secondary btn-sm"
                                           style={{ padding: '3px 7px', fontSize: 11 }}
-                                          onClick={() => downloadSingleContractPdf(c.title, c.html_content)}
+                                          onClick={() =>
+                                            downloadSingleContractPdf(
+                                              c.title,
+                                              resolveUpgradedContractHtml(c, grp.empObj)
+                                            )
+                                          }
                                           title="Als A4 PDF herunterladen"
                                         >
                                           <Download size={11} /> PDF
@@ -2809,6 +2852,7 @@ export const HRContractGeneratorView = ({
                 {/* Editable A4 Paper Preview */}
                 <div style={{ background: '#e2e8f0', padding: '20px 14px', borderRadius: 10, maxHeight: 580, overflowY: 'auto' }}>
                   <div
+                    key={`${activePreviewCode}-${selectedEmpId}`}
                     ref={editorRef}
                     contentEditable
                     suppressContentEditableWarning
@@ -2862,7 +2906,42 @@ export const HRContractGeneratorView = ({
                 <strong style={{ fontSize: 14 }}>{editingIssuedContract.title}</strong>
                 <div style={{ fontSize: 11, color: '#cbd5e1' }}>Klicken Sie in den Vertragstext, um Änderungen vorzunehmen.</div>
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => {
+                    const empObj = employees.find((e) => String(e.id) === String(editingIssuedContract.employee_id)) || selectedEmp;
+                    const code =
+                      editingIssuedContract.contract_code ||
+                      (String(editingIssuedContract.title || '').toLowerCase().includes('arbeitsvertrag')
+                        ? 'ARBEITSVERTRAG'
+                        : String(editingIssuedContract.title || '').toLowerCase().includes('kfz')
+                        ? 'KFZ_UEBERGABE'
+                        : String(editingIssuedContract.title || '').toLowerCase().includes('praktikum')
+                        ? 'PRAKTIKUM'
+                        : String(editingIssuedContract.title || '').toLowerCase().includes('subunternehmer')
+                        ? 'SUBUNTERNEHMER'
+                        : 'DSGVO');
+                    const attr = empObj?.attributes || {};
+                    const freshHtml = generateContractHtml(code, empObj, {
+                      ...conditions,
+                      salutation: attr.salutation || attr.anrede || 'Herr',
+                      first_name: empObj?.first_name || conditions.first_name,
+                      last_name: empObj?.last_name || conditions.last_name,
+                      street: attr.street || attr.strasse || conditions.street,
+                      postal_code: attr.postal_code || attr.plz || conditions.postal_code,
+                      city: attr.city || attr.ort || conditions.city,
+                      role: 'IT Infrastruktur Techniker',
+                      contract_start_date: attr.contract_start_date || conditions.contract_start_date,
+                      base_salary: empObj?.base_salary && empObj.base_salary > 0 ? empObj.base_salary : 2800,
+                    });
+                    setEditingIssuedContract((prev) => ({ ...prev, html_content: freshHtml }));
+                  }}
+                  title="Ersetzt den Text dieses Vertrags durch die aktuelle Standard-Vorlage"
+                >
+                  <RefreshCw size={13} /> Auf neue Vorlage aktualisieren
+                </button>
                 <button
                   type="button"
                   className="btn-secondary btn-sm"
